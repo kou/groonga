@@ -1,110 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797306491511,
+  "lastUpdate": 1797310284353,
   "repoUrl": "https://github.com/kou/groonga",
   "entries": {
     "Benchmark": [
-      {
-        "commit": {
-          "author": {
-            "email": "kou@clear-code.com",
-            "name": "Sutou Kouhei",
-            "username": "kou"
-          },
-          "committer": {
-            "email": "kou@clear-code.com",
-            "name": "Sutou Kouhei",
-            "username": "kou"
-          },
-          "distinct": true,
-          "id": "7f75d3130503f3fcab005db4b702914003694d5b",
-          "message": "json: add support for loading and dumping \"true\"\n\nOther types will be implemented later.\n\n* Is it OK that we output JSON as JSON not string in `select` result?\n* We dump JSON as string in `dump`",
-          "timestamp": "2025-12-19T13:43:56+09:00",
-          "tree_id": "26959beec508f82561526a01fb7aa61b0083376b",
-          "url": "https://github.com/kou/groonga/commit/7f75d3130503f3fcab005db4b702914003694d5b"
-        },
-        "date": 1766119778723,
-        "tool": "googlecpp",
-        "benches": [
-          {
-            "name": "stdio: json|json: load/data/multiple",
-            "value": 0.4002679379999563,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.022866999999999874 s\nthreads: undefined"
-          },
-          {
-            "name": "stdio: json|json: load/data/short_text",
-            "value": 0.26320156600002065,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.012865999999999933 s\nthreads: undefined"
-          },
-          {
-            "name": "stdio: json|json: select/olap/multiple",
-            "value": 0.015095280000025468,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0003400000000002845 s\nthreads: undefined"
-          },
-          {
-            "name": "stdio: json|json: select/olap/n_workers/multiple",
-            "value": 0.019501336999979912,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0003989999999993721 s\nthreads: undefined"
-          },
-          {
-            "name": "stdio: json|json: wal_recover/db/auto_recovery/column/index",
-            "value": 1.4674012420000224,
-            "unit": "s/iter",
-            "extra": "iterations: 1\ncpu: 0.00016300000000019077 s\nthreads: undefined"
-          },
-          {
-            "name": "http: json|json: load/data/multiple",
-            "value": 0.24529503599998748,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0066029999999999145 s\nthreads: undefined"
-          },
-          {
-            "name": "http: json|json: load/data/short_text",
-            "value": 0.13407302399994592,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0058969999999998884 s\nthreads: undefined"
-          },
-          {
-            "name": "http: json|json: select/olap/multiple",
-            "value": 0.01686123700002895,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0015860000000001984 s\nthreads: undefined"
-          },
-          {
-            "name": "http: json|json: select/olap/n_workers/multiple",
-            "value": 0.01727477099998964,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0019229999999995084 s\nthreads: undefined"
-          },
-          {
-            "name": "http: apache-arrow|apache-arrow: load/data/multiple",
-            "value": 0.06293493500001546,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.008862000000000217 s\nthreads: undefined"
-          },
-          {
-            "name": "http: apache-arrow|apache-arrow: load/data/short_text",
-            "value": 0.06201555499995948,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.007284999999999292 s\nthreads: undefined"
-          },
-          {
-            "name": "http: apache-arrow|apache-arrow: select/olap/multiple",
-            "value": 0.017721634000025688,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0015719999999999623 s\nthreads: undefined"
-          },
-          {
-            "name": "http: apache-arrow|apache-arrow: select/olap/n_workers/multiple",
-            "value": 0.026311126000024387,
-            "unit": "s/iter",
-            "extra": "iterations: 5\ncpu: 0.0013459999999999306 s\nthreads: undefined"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -62268,6 +62166,144 @@ window.BENCHMARK_DATA = {
             "value": 0.4888503089999858,
             "unit": "s/iter",
             "extra": "iterations: 5\ncpu: 0.0027479999999998617 s\nthreads: undefined"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "horimoto@clear-code.com",
+            "name": "Horimoto Yasuhiro",
+            "username": "komainu8"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "451206dfa609cdb3de31adee2cd9f06e9ae8e149",
+          "message": "groonga: fix a race condition during HTTP server shutdown (#3180)\n\n### Summary\n\nGroonga has a race condition during Groonga's HTTP server shutdown.\n\nThis happens because the main thread calls `grn_fin()` before the\nworkers finish.\nSince this issue occurs during HTTP server shutdown, it can happen in\nany test that uses the HTTP server.\n\nThis change makes the main thread wait until all workers finish their\ncleanup.\n\n### Root cause\n\nIn `run_server_loop()`, the main thread checks whether all workers have\nfinished outside the critical section, as shown below.\nIf all workers have finished, the main thread exits the loop and\nfinishes.\n\n```c\nCRITICAL_SECTION_ENTER(q_critical_section);\nfor (i = 0; i < n_floating_threads; i++) {\n  COND_SIGNAL(q_cond);\n}\nCRITICAL_SECTION_LEAVE(q_critical_section);\nif (n_running_threads == 0) {\n  break;\n}\n```\n\nOn the other hand, each worker (`h_worker()`) decreases\n`n_running_threads` and then calls `grn_ctx_fin()` inside the critical\nsection, as shown below.\n\n```c\nCRITICAL_SECTION_ENTER(q_critical_section);\n/* ... */\nn_running_threads--;\n/* ... */\ngrn_ctx_fin(ctx);\nCRITICAL_SECTION_LEAVE(q_critical_section);\n```\n\nSince the main thread checks `n_running_threads` outside the critical\nsection, it may call `grn_fin()` before the worker finishes its cleanup\nif the operations happen in the following order.\n\nLet's take a case where only one worker remains.\n\n| Main thread | Worker thread | `n_running_threads` |\n|---|---|---:|\n| `CRITICAL_SECTION_ENTER` | `COND_WAIT` | 1 |\n| `COND_SIGNAL` | | 1 |\n| `CRITICAL_SECTION_LEAVE` | | 1 |\n| | `CRITICAL_SECTION_ENTER` | 1 |\n| | `n_running_threads--` | 0 |\n| `n_running_threads == 0` | | 0 |\n| `break` | Starts `grn_ctx_fin(ctx)` | 0 |\n| `grn_fin()` | Freeing memory | 0 |\n| | Finishes `grn_ctx_fin(ctx)` | 0 |\n| | `CRITICAL_SECTION_LEAVE` | 0 |\n\n### Fix\n\nMove the check for whether all workers have finished into the critical\nsection.\n\nThis changes the order of operations as shown below and fixes the race\ncondition.\n\n| Main thread | Worker thread | `n_running_threads` |\n|---|---|---:|\n| `CRITICAL_SECTION_ENTER` | `COND_WAIT` | 1 |\n| `COND_SIGNAL` | | 1 |\n| `all_workers_finished = false` | | 1 |\n| `CRITICAL_SECTION_LEAVE` | | 1 |\n| `grn_nanosleep()` | `CRITICAL_SECTION_ENTER` | 1 |\n| | `n_running_threads--` | 0 |\n| Waits at `CRITICAL_SECTION_ENTER` | `grn_ctx_fin(ctx)` | 0 |\n| | `CRITICAL_SECTION_LEAVE` | 0 |\n| `CRITICAL_SECTION_ENTER` | | 0 |\n| `all_workers_finished = true` | | 0 |\n| `CRITICAL_SECTION_LEAVE` | | 0 |\n| `break` | | 0 |\n| `grn_fin()` | | 0 |\n\nEach worker holds the lock until `grn_ctx_fin()` finishes.\n\nTherefore, when the main thread checks `n_running_threads == 0` inside\nthe critical section, we can be sure that all workers have finished\nfreeing their resources.\n\n### Impact\n\nThis issue can occur during shutdown when Groonga is used as an HTTP\nserver.\n\nThe main thread may start freeing shared resources before all workers\nfinish their cleanup.\nThis may cause Groonga to crash during shutdown.\n\n### Additional context\n\nThis issue was introduced by the following commit:\n\n\nhttps://github.com/groonga/groonga/commit/2f7fe9e2ced2b53723cb8f9160a5e7aba1cacb06\n\nTherefore, this issue can occur in Groonga 10.0.9 and later.",
+          "timestamp": "2026-12-15T12:49:15+09:00",
+          "tree_id": "7bef535b7bcf67dd485f3797bdd723ad6ad3b22d",
+          "url": "https://github.com/kou/groonga/commit/451206dfa609cdb3de31adee2cd9f06e9ae8e149"
+        },
+        "date": 1797310282314,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "stdio: json|json: load/data/multiple",
+            "value": 0.2800566789999266,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.009256999999999946 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: load/data/short_text",
+            "value": 0.20083701600003678,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.007020999999999972 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: select/olap/multiple",
+            "value": 0.01273634899996523,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0003539999999998267 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: select/olap/n_workers/multiple",
+            "value": 0.01154232899989438,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0003539999999997989 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: sharding/logical_select/filter",
+            "value": 0.41887620600004993,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0008679999999995358 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: sharding/logical_select/n_workers/filter",
+            "value": 0.4338726080000015,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0008959999999988977 s\nthreads: undefined"
+          },
+          {
+            "name": "stdio: json|json: wal_recover/db/auto_recovery/column/index",
+            "value": 1.360413153999957,
+            "unit": "s/iter",
+            "extra": "iterations: 1\ncpu: 0.00019999999999747997 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: load/data/multiple",
+            "value": 0.1861947389999159,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.007727999999999985 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: load/data/short_text",
+            "value": 0.11204620699970747,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0062640000000000196 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: select/olap/multiple",
+            "value": 0.01299780700003339,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0012940000000003504 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: select/olap/n_workers/multiple",
+            "value": 0.013907075000020086,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.00243099999999985 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: sharding/logical_select/filter",
+            "value": 0.4271433649998926,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.00271700000000194 s\nthreads: undefined"
+          },
+          {
+            "name": "http: json|json: sharding/logical_select/n_workers/filter",
+            "value": 0.44277274399996713,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0026310000000032696 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: load/data/multiple",
+            "value": 0.04931946600015635,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.006631000000000151 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: load/data/short_text",
+            "value": 0.04726975199980643,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.007379000000000302 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: select/olap/multiple",
+            "value": 0.0210541630001444,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0020389999999998604 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: select/olap/n_workers/multiple",
+            "value": 0.01948927899991304,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0017460000000003584 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: sharding/logical_select/filter",
+            "value": 0.4173697370001719,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0025310000000021704 s\nthreads: undefined"
+          },
+          {
+            "name": "http: apache-arrow|apache-arrow: sharding/logical_select/n_workers/filter",
+            "value": 0.444866108000042,
+            "unit": "s/iter",
+            "extra": "iterations: 5\ncpu: 0.0028140000000007603 s\nthreads: undefined"
           }
         ]
       }
